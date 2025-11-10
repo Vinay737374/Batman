@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assignment Portal | Login</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: { primary: '#ff6600', dark: '#111827' }
+        }
+      }
+    };
+  </script>
+</head>
+
+<body class="bg-gray-100 font-sans min-h-screen">
+
+  <!-- LOGIN PAGE -->
+  <div id="loginPage" class="flex items-center justify-center h-screen bg-cover bg-center relative"
+    style="background-image:url('https://images.unsplash.com/photo-1508780709619-79562169bc64?auto=format&fit=crop&w=1470&q=80');">
+    <div class="absolute inset-0 bg-black opacity-50"></div>
+    <div class="bg-white p-8 rounded-xl shadow-lg w-96 relative z-10">
+      <h2 class="text-2xl font-bold text-center text-gray-800 mb-6">Login</h2>
+      <form id="loginForm">
+        <label class="block mb-2 text-sm font-medium text-gray-600">Select Role</label>
+        <select id="roleSelect" class="w-full mb-4 border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary outline-none">
+          <option value="student">Student</option>
+          <option value="teacher">Teacher</option>
+          <option value="admin">Admin</option>
+        </select>
+
+        <label class="block mb-2 text-sm font-medium text-gray-600">User ID</label>
+        <input type="text" id="userId" class="w-full mb-4 border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary outline-none" placeholder="Enter your ID" required />
+
+        <label class="block mb-2 text-sm font-medium text-gray-600">Password</label>
+        <input type="password" id="userPassword" class="w-full mb-4 border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary outline-none" placeholder="Enter your password" required />
+
+        <button type="submit" class="w-full bg-primary text-white py-2 rounded-lg hover:bg-orange-600 transition">Login</button>
+      </form>
+      <p id="loginError" class="text-red-600 text-sm mt-3 hidden text-center">Invalid credentials</p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboardPage" class="hidden flex">
+    <aside class="w-64 bg-dark text-white flex flex-col fixed h-full">
+      <div id="portalTitle" class="px-6 py-4 text-2xl font-bold border-b border-gray-700">Assignment Portal</div>
+      <nav id="sidebarLinks" class="flex-1 px-4 py-6 space-y-3"></nav>
+      <div class="px-4 py-4 border-t border-gray-700">
+        <button id="logoutBtn" class="w-full py-2 bg-primary text-white rounded-lg hover:bg-orange-600">Logout</button>
+      </div>
+    </aside>
+
+    <main class="ml-64 p-6 w-full">
+      <h1 id="dashboardTitle" class="text-3xl font-bold mb-4 text-gray-800">Dashboard</h1>
+
+      <!-- Teacher Filters -->
+      <div id="teacherFilters" class="hidden mb-6 flex flex-col md:flex-row gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Year of Study</label>
+          <select id="yearSelect" class="w-52 border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary outline-none">
+            <option value="">All Years</option>
+            <option>1st Year</option>
+            <option>2nd Year</option>
+            <option>3rd Year</option>
+            <option>4th Year</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Branch</label>
+          <select id="branchSelect" class="w-60 border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary outline-none">
+            <option value="">All Branches</option>
+            <option>CSE</option>
+            <option>CSE (AIML)</option>
+            <option>CSE (DS)</option>
+            <option>CSE (AI)</option>
+            <option>CS</option>
+            <option>IT</option>
+            <option>ECE</option>
+            <option>EEE</option>
+            <option>ME</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Upload Section -->
+      <div id="uploadSection" class="hidden bg-white p-6 rounded-xl shadow-md mb-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4">Upload Assignment</h2>
+        <form id="uploadForm" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Select Subject</label>
+            <select id="assignmentSubject" required
+              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary outline-none">
+              <option value="">Select Subject</option>
+              <option value="Maths">Maths</option>
+              <option value="Python">Python</option>
+              <option value="Dlco">Dlco</option>
+              <option value="Java">Java</option>
+              <option value="Adsaa">Adsaa</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Choose File</label>
+            <input type="file" id="assignmentFile" accept=".pdf,.jpg,.png,.jpeg"
+              class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary outline-none" required />
+          </div>
+          <button type="submit" class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-orange-600 transition">Submit</button>
+        </form>
+        <p id="uploadMessage" class="hidden text-green-600 font-medium mt-3">Submitted successfully ✅</p>
+      </div>
+
+      <!-- Profile Section -->
+      <div id="profileSection" class="hidden bg-white p-6 rounded-xl shadow-md mb-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4">Profile</h2>
+        <div id="profileContent" class="space-y-2 text-gray-700"></div>
+      </div>
+
+      <!-- System Settings (Admin) -->
+      <div id="systemSettings" class="hidden bg-white p-6 rounded-xl shadow-md mb-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4">System Settings</h2>
+        <div id="systemFeatureArea">
+          <!-- Manage Users will be rendered here -->
+        </div>
+      </div>
+
+      <!-- Cards -->
+      <div id="statsCards" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8"></div>
+
+      <!-- Table -->
+      <div id="tableSection" class="bg-white p-6 rounded-xl shadow-md hidden">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4" id="tableTitle">Recent Submissions</h2>
+        <div class="overflow-x-auto">
+          <table class="min-w-full border border-gray-200 rounded-lg">
+            <thead>
+              <tr class="bg-gray-50 text-left text-gray-700">
+                <th class="py-3 px-4 border-b">Student ID</th>
+                <th class="py-3 px-4 border-b">Assignment Title</th>
+                <th class="py-3 px-4 border-b">Subject</th>
+                <th class="py-3 px-4 border-b">Date</th>
+                <th class="py-3 px-4 border-b">Status</th>
+                <th class="py-3 px-4 border-b">Grade</th>
+                <th class="py-3 px-4 border-b">View</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+<script>
+/* ========================== DATA ========================== */
+let students = [
+  { name: "Vinay Kumar", studentId: "student01", classSec: "CSE-F", branch: "CSE", year: "2nd Year" },
+  { name: "Santosh", studentId: "student02", classSec: "EEE-B", branch: "EEE", year: "3rd Year" },
+  { name: "Issak", studentId: "student03", classSec: "IT-A", branch: "IT", year: "1st Year" },
+  { name: "Jagan", studentId: "student04", classSec: "AIML-C", branch: "CSE (AIML)", year: "2nd Year" },
+  { name: "Subbu", studentId: "student05", classSec: "ME-A", branch: "ME", year: "3rd Year" },
+  { name: "Surya", studentId: "student06", classSec: "CSE-G", branch: "CSE", year: "1st Year" },
+  { name: "Shiva", studentId: "student07", classSec: "EEE-C", branch: "EEE", year: "2nd Year" },
+  { name: "Reshma srivalli", studentId: "student08", classSec: "IT-B", branch: "IT", year: "3rd Year" },
+  { name: "Lakshmi", studentId: "student09", classSec: "AIML-D", branch: "CSE (AIML)", year: "2nd Year" },
+  { name: "Kiran", studentId: "student10", classSec: "ME-B", branch: "ME", year: "4th Year" }
+];
+
+let teachers = [
+  { name: "Mr.Avinash", teacherId: "teacher01", subject: "Python", designation: "Assistant Professor" },
+  { name: "Mr.satish", teacherId: "teacher02", subject: "Dlco", designation: "Assistant Professor" },
+  { name: "Mrs.Ishwarya", teacherId: "teacher03", subject: "Maths", designation: "Assistant Professor" },
+  { name: "Mrs.Durga", teacherId: "teacher04", subject: "Java", designation: "Assistant Professor" },
+  { name: "Mr.Shankar", teacherId: "teacher05", subject: "Adsaa", designation: "Assistant Professor" }
+];
+
+let uploadedAssignments = [];
+
+const credentials = {
+  student: [
+    { id: 'student01', password: 'pass101' },
+    { id: 'student02', password: 'pass102' },
+    { id: 'student03', password: 'pass103' },
+    { id: 'student04', password: 'pass104' },
+    { id: 'student05', password: 'pass105' },
+    { id: 'student06', password: 'pass106' },
+    { id: 'student07', password: 'pass107' },
+    { id: 'student08', password: 'pass108' },
+    { id: 'student09', password: 'pass109' },
+    { id: 'student10', password: 'pass110' }
+  ],
+  teacher: [
+    { id: 'teacher01', password: 'teach101' },
+    { id: 'teacher02', password: 'teach102' },
+    { id: 'teacher03', password: 'teach103' },
+    { id: 'teacher04', password: 'teach104' },
+    { id: 'teacher05', password: 'teach105' }
+  ],
+  admin: [
+    { id: 'admin01', password: 'admin123' }
+  ]
+};
+
+const dashboardData = {
+  student: {
+    title: 'Student Dashboard',
+    sidebar: ['Dashboard', 'My Submissions', 'Upload Assignment', 'Profile'],
+    cards: [
+      { label: 'Assignments Submitted', value: 0, color: 'primary' },
+      { label: 'Pending Reviews', value: 0, color: 'green-500' },
+      { label: 'Grades Received', value: 0, color: 'blue-500' }
+    ]
+  },
+  teacher: {
+    title: 'Teacher Dashboard',
+    sidebar: ['Dashboard', 'View Submissions', 'Grade Assignments', 'Profile'],
+    cards: [
+      { label: 'Assignments to Review', value: 0, color: 'primary' },
+      { label: 'Reviewed Assignments', value: 0, color: 'green-500' },
+      { label: 'Students Graded', value: 0, color: 'blue-500' }
+    ]
+  },
+  admin: {
+    title: 'Admin Dashboard',
+    sidebar: ['Dashboard', 'View Reports', 'System Settings', 'Profile'],
+    cards: [
+      { label: 'Total Students', value: 10, color: 'primary' },
+      { label: 'Total Teachers', value: 5, color: 'green-500' },
+      { label: 'Active Assignments', value: 0, color: 'blue-500' }
+    ]
+  }
+};
+
+function getColor(c){ return {'primary':'#ff6600','green-500':'#22c55e','blue-500':'#3b82f6'}[c]||'#000'; }
+
+const loginPage=document.getElementById('loginPage'),
+      dashboardPage=document.getElementById('dashboardPage'),
+      loginForm=document.getElementById('loginForm'),
+      loginError=document.getElementById('loginError'),
+      logoutBtn=document.getElementById('logoutBtn'),
+      portalTitle=document.getElementById('portalTitle'),
+      dashboardTitle=document.getElementById('dashboardTitle'),
+      sidebarLinks=document.getElementById('sidebarLinks'),
+      statsCards=document.getElementById('statsCards'),
+      tableSection=document.getElementById('tableSection'),
+      tableBody=document.getElementById('tableBody'),
+      teacherFilters=document.getElementById('teacherFilters'),
+      uploadSection=document.getElementById('uploadSection'),
+      uploadForm=document.getElementById('uploadForm'),
+      uploadMessage=document.getElementById('uploadMessage'),
+      profileSection=document.getElementById('profileSection'),
+      profileContent=document.getElementById('profileContent'),
+      systemSettings=document.getElementById('systemSettings'),
+      yearSelect=document.getElementById('yearSelect'),
+      branchSelect=document.getElementById('branchSelect');
+
+let currentUserRole = '';
+let currentUserId = '';
+
+/* ========================== LOGIN ========================== */
+loginForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const role = document.getElementById('roleSelect').value;
+  const id = document.getElementById('userId').value.trim();
+  const pass = document.getElementById('userPassword').value.trim();
+  
+  let valid = false;
+  if(role==='student') valid = credentials.student.some(u=>u.id===id && u.password===pass);
+  else if(role==='teacher') valid = credentials.teacher.some(u=>u.id===id && u.password===pass);
+  else if(role==='admin') valid = credentials.admin.some(u=>u.id===id && u.password===pass);
+
+  if(valid){
+    loginPage.classList.add('hidden');
+    dashboardPage.classList.remove('hidden');
+    currentUserRole = role;
+    currentUserId = id;
+    loadDashboard(role,id);
+    loginError.classList.add('hidden');
+  } else loginError.classList.remove('hidden');
+});
+
+logoutBtn.onclick = ()=>{
+  dashboardPage.classList.add('hidden'); 
+  loginPage.classList.remove('hidden'); 
+  loginForm.reset(); 
+  uploadSection.classList.add('hidden');
+  tableSection.classList.add('hidden');
+  profileSection.classList.add('hidden');
+  systemSettings.classList.add('hidden');
+};
+
+/* ========================== DASHBOARD LOAD ========================== */
+function loadDashboard(role,userId){
+  const data = dashboardData[role];
+  portalTitle.textContent = role.charAt(0).toUpperCase() + role.slice(1) + ' Portal';
+  dashboardTitle.textContent = data.title;
+  teacherFilters.classList.toggle('hidden',role!=='teacher');
+  sidebarLinks.innerHTML = data.sidebar.map((l,i)=>`<a href="#" data-link="${l}" class="block py-2 px-3 rounded-lg ${i===0?'bg-primary text-white':'hover:bg-gray-800'}">${l}</a>`).join('');
+  
+  sidebarLinks.querySelectorAll('a').forEach(link=>{
+    link.onclick=()=>{
+      const sel=link.dataset.link;
+      if(role==='student') studentNav(sel,userId);
+      else if(role==='teacher') teacherNav(sel);
+      else if(role==='admin') adminNav(sel);
+    };
+  });
+  updateDashboards();
+}
+
+/* ========================== NAVIGATION ========================== */
+function studentNav(sel,userId){
+  uploadSection.classList.add('hidden'); tableSection.classList.add('hidden'); profileSection.classList.add('hidden'); systemSettings.classList.add('hidden');
+  if(sel==='Upload Assignment') uploadSection.classList.remove('hidden');
+  if(sel==='My Submissions') showSubmissions(userId);
+  if(sel==='Profile') showStudentProfile(userId);
+}
+
+function teacherNav(sel){
+  uploadSection.classList.add('hidden'); tableSection.classList.add('hidden'); profileSection.classList.add('hidden'); systemSettings.classList.add('hidden');
+  if(sel==='View Submissions') showAllSubmissions('Teacher View');
+  if(sel==='Grade Assignments') showGradingTable();
+  if(sel==='Profile') showTeacherProfile(currentUserId);
+}
+
+function adminNav(sel){
+  tableSection.classList.add('hidden'); profileSection.classList.add('hidden'); systemSettings.classList.add('hidden');
+  if(sel==='View Reports') showAllSubmissions('Admin View');
+  if(sel==='Profile') showAdminProfile(currentUserId);
+  if(sel==='System Settings') systemSettings.classList.remove('hidden');
+}
+
+/* ========================== UPLOAD ========================== */
+uploadForm.onsubmit = e=>{
+  e.preventDefault();
+  const file=document.getElementById('assignmentFile').files[0];
+  const subject=document.getElementById('assignmentSubject').value;
+  if(file && subject){
+    const date=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+    const teacher=teachers.find(t=>t.subject===subject);
+    uploadedAssignments.push({
+      studentId:currentUserId,
+      subject,
+      file:file.name,
+      fileUrl:URL.createObjectURL(file),
+      teacherId:teacher?teacher.teacherId:'',
+      date,
+      grade:'',
+      status:'Submitted'
+    });
+    uploadMessage.classList.remove('hidden');
+    setTimeout(()=>uploadMessage.classList.add('hidden'),2000);
+    updateDashboards();
+  }
+};
+
+/* ========================== DISPLAY TABLES ========================== */
+function showSubmissions(id){
+  tableSection.classList.remove('hidden');
+  document.getElementById('tableTitle').textContent="My Submissions";
+  tableBody.innerHTML = uploadedAssignments.filter(a=>a.studentId===id).map(a=>`
+    <tr class="hover:bg-gray-50">
+      <td class="py-2 px-4 border-b">${a.studentId}</td>
+      <td class="py-2 px-4 border-b">${a.file}</td>
+      <td class="py-2 px-4 border-b">${a.subject}</td>
+      <td class="py-2 px-4 border-b">${a.date}</td>
+      <td class="py-2 px-4 border-b">${a.status}</td>
+      <td class="py-2 px-4 border-b">${a.grade||'—'}</td>
+      <td class="py-2 px-4 border-b text-center"><a href="${a.fileUrl}" target="_blank" class="text-blue-600 hover:underline">View</a></td>
+    </tr>
+  `).join('');
+}
+
+function showAllSubmissions(title){
+  tableSection.classList.remove('hidden');
+  document.getElementById('tableTitle').textContent=title;
+  const teacher = teachers.find(t=>t.teacherId===currentUserId);
+  const subjectFilter = teacher? teacher.subject : null;
+  const filtered = uploadedAssignments.filter(a=>{
+    const yearOK = !yearSelect.value || students.find(s=>s.studentId===a.studentId)?.year===yearSelect.value;
+    const branchOK = !branchSelect.value || students.find(s=>s.studentId===a.studentId)?.branch===branchSelect.value;
+    return (currentUserRole==='teacher'?a.subject===subjectFilter:true) && yearOK && branchOK;
+  });
+  tableBody.innerHTML = filtered.map(a=>`
+    <tr class="hover:bg-gray-50">
+      <td class="py-2 px-4 border-b">${a.studentId}</td>
+      <td class="py-2 px-4 border-b">${a.file}</td>
+      <td class="py-2 px-4 border-b">${a.subject}</td>
+      <td class="py-2 px-4 border-b">${a.date}</td>
+      <td class="py-2 px-4 border-b">${a.status}</td>
+      <td class="py-2 px-4 border-b">${a.grade||'—'}</td>
+      <td class="py-2 px-4 border-b text-center"><a href="${a.fileUrl}" target="_blank" class="text-blue-600 hover:underline">View</a></td>
+    </tr>
+  `).join('');
+}
+
+function showGradingTable(){
+  tableSection.classList.remove('hidden');
+  document.getElementById('tableTitle').textContent="Grade Assignments";
+  const teacher=teachers.find(t=>t.teacherId===currentUserId);
+  const subject=teacher?teacher.subject:'';
+  const assigned=uploadedAssignments.filter(a=>a.subject===subject);
+  tableBody.innerHTML = assigned.map((a,i)=>`
+    <tr class="hover:bg-gray-50">
+      <td class="py-2 px-4 border-b">${a.studentId}</td>
+      <td class="py-2 px-4 border-b">${a.file}</td>
+      <td class="py-2 px-4 border-b">${a.subject}</td>
+      <td class="py-2 px-4 border-b">${a.date}</td>
+      <td class="py-2 px-4 border-b">${a.status}</td>
+      <td class="py-2 px-4 border-b">
+        <select onchange="gradeAssignment(${i},this.value)" class="border border-gray-300 rounded-lg px-2 py-1 focus:ring-2 focus:ring-primary outline-none">
+          <option value="">Grade</option>
+          <option>A</option>
+          <option>B</option>
+          <option>C</option>
+          <option>D</option>
+        </select>
+      </td>
+      <td class="py-2 px-4 border-b text-center"><a href="${a.fileUrl}" target="_blank" class="text-blue-600 hover:underline">View</a></td>
+    </tr>
+  `).join('');
+}
+
+function gradeAssignment(i,grade){
+  const teacher=teachers.find(t=>t.teacherId===currentUserId);
+  const subject=teacher?teacher.subject:'';
+  const assigned=uploadedAssignments.filter(a=>a.subject===subject);
+  if(assigned[i]){ assigned[i].grade=grade; assigned[i].status='Graded'; }
+  updateDashboards(); showGradingTable();
+}
+
+/* ========================== PROFILES ========================== */
+function showStudentProfile(id){
+  profileSection.classList.remove('hidden');
+  const s=students.find(s=>s.studentId===id);
+  profileContent.innerHTML=`
+    <p><strong>Name:</strong> ${s.name}</p>
+    <p><strong>Student ID:</strong> ${s.studentId}</p>
+    <p><strong>Class & Sec:</strong> ${s.classSec}</p>
+    <p><strong>Branch:</strong> ${s.branch}</p>
+    <p><strong>Year:</strong> ${s.year}</p>`;
+}
+
+function showTeacherProfile(id){
+  profileSection.classList.remove('hidden');
+  const t=teachers.find(t=>t.teacherId===id);
+  profileContent.innerHTML=`
+    <p><strong>Name:</strong> ${t.name}</p>
+    <p><strong>Teacher ID:</strong> ${t.teacherId}</p>
+    <p><strong>Subject:</strong> ${t.subject}</p>
+    <p><strong>Designation:</strong> ${t.designation}</p>`;
+}
+
+function showAdminProfile(id){
+  profileSection.classList.remove('hidden');
+  profileContent.innerHTML=`
+    <p><strong>Name:</strong> Dr.Manjula</p>
+    <p><strong>Admin ID:</strong> ${id}</p>
+    <p><strong>Role:</strong> Super Admin</p>
+    <p><strong>Department:</strong> Academic Affairs</p>`;
+}
+
+/* ========================== DASHBOARD UPDATE ========================== */
+function updateDashboards(){
+  const role=currentUserRole;
+  const cards=dashboardData[role].cards;
+  if(role==='student'){
+    const total=uploadedAssignments.filter(a=>a.studentId===currentUserId).length;
+    const graded=uploadedAssignments.filter(a=>a.studentId===currentUserId && a.grade).length;
+    const pending=total-graded;
+    cards[0].value=total; cards[1].value=pending; cards[2].value=graded;
+  }
+  if(role==='teacher'){
+    const teacher=teachers.find(t=>t.teacherId===currentUserId);
+    const subject=teacher?teacher.subject:'';
+    const total=uploadedAssignments.filter(a=>a.subject===subject).length;
+    const graded=uploadedAssignments.filter(a=>a.subject===subject && a.grade).length;
+    cards[0].value=total-graded; cards[1].value=graded; cards[2].value=graded;
+  }
+  if(role==='admin'){
+    cards[2].value=uploadedAssignments.length;
+  }
+  statsCards.innerHTML = cards.map(c=>`
+    <div class="bg-white p-6 rounded-xl shadow-md border-l-4" style="border-color:${getColor(c.color)}">
+      <p class="text-gray-500 text-sm">${c.label}</p>
+      <h3 class="text-2xl font-bold text-gray-800">${c.value}</h3>
+    </div>
+  `).join('');
+}
+
+yearSelect.onchange=branchSelect.onchange=()=>showAllSubmissions('Teacher View');
+</script>
+
+<script>
+// Persistence helpers
+function load(key, fallback) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch(e){ console.error('load err',e); return fallback; }
+}
+function save(key, value){ try{ localStorage.setItem(key, JSON.stringify(value)); } catch(e){ console.error('save err',e); } }
+
+// Initialize persisted data (merge with defaults)
+students = load('students', students);
+teachers = load('teachers', teachers);
+uploadedAssignments = load('uploadedAssignments', uploadedAssignments);
+credentials.student = load('credentials_student', credentials.student);
+credentials.teacher = load('credentials_teacher', credentials.teacher);
+credentials.admin = load('credentials_admin', credentials.admin);
+
+// Utility
+function isAdmin(){ return currentUserRole==='admin'; }
+
+// Render Manage Users (read-only for non-admins)
+function renderManageUsers(){
+  const sf = document.getElementById('systemFeatureArea');
+  sf.innerHTML = `
+    <div class="flex gap-3 mb-4">
+      <button id="tabUsers" class="px-3 py-1 bg-primary text-white rounded">Manage Users</button>
+      <button id="tabSubjects" class="px-3 py-1 bg-gray-200 rounded">Manage Subjects</button>
+      <button id="tabFeedback" class="px-3 py-1 bg-gray-200 rounded">Evaluation & Feedback</button>
+    </div>
+    <div id="manageUsersArea">
+      <h3 class="text-lg font-semibold mb-2">Students</h3>
+      <div id="studentsList" class="mb-4"></div>
+      ${isAdmin() ? `
+      <form id="addStudentForm" class="mb-6 space-y-2">
+        <input placeholder="Name" id="newStudentName" class="border rounded px-2 py-1" required />
+        <input placeholder="Student ID" id="newStudentId" class="border rounded px-2 py-1" required />
+        <div class="flex gap-2">
+          <input placeholder="Class & Sec" id="newStudentClass" class="border rounded px-2 py-1" />
+          <input placeholder="Branch" id="newStudentBranch" class="border rounded px-2 py-1" />
+          <input placeholder="Year" id="newStudentYear" class="border rounded px-2 py-1" />
+        </div>
+        <button class="bg-green-500 text-white px-3 py-1 rounded">Add Student</button>
+      </form>
+      `: ''}
+
+      <h3 class="text-lg font-semibold mb-2">Teachers</h3>
+      <div id="teachersList" class="mb-4"></div>
+      ${isAdmin() ? `
+      <form id="addTeacherForm" class="mb-6 space-y-2">
+        <input placeholder="Name" id="newTeacherName" class="border rounded px-2 py-1" required />
+        <input placeholder="Teacher ID" id="newTeacherId" class="border rounded px-2 py-1" required />
+        <input placeholder="Subject" id="newTeacherSubject" class="border rounded px-2 py-1" />
+        <button class="bg-green-500 text-white px-3 py-1 rounded">Add Teacher</button>
+      </form>
+      `: ''}
+    </div>
+    <div id="manageSubjectsArea" class="hidden"></div>
+    <div id="manageFeedbackArea" class="hidden"></div>
+  `;
+
+  // wire tabs
+  document.getElementById('tabUsers').onclick = ()=>{ document.getElementById('manageUsersArea').classList.remove('hidden'); document.getElementById('manageSubjectsArea').classList.add('hidden'); document.getElementById('tabUsers').classList.add('bg-primary','text-white'); document.getElementById('tabSubjects').classList.remove('bg-primary','text-white'); };
+  document.getElementById('tabSubjects').onclick = ()=>{ renderManageSubjects(); document.getElementById('manageUsersArea').classList.add('hidden'); document.getElementById('manageSubjectsArea').classList.remove('hidden'); document.getElementById('manageFeedbackArea').classList.add('hidden'); document.getElementById('tabSubjects').classList.add('bg-primary','text-white'); document.getElementById('tabUsers').classList.remove('bg-primary','text-white'); document.getElementById('tabFeedback').classList.remove('bg-primary','text-white'); };
+  document.getElementById('tabFeedback').onclick = ()=>{ renderManageFeedback(); document.getElementById('manageUsersArea').classList.add('hidden'); document.getElementById('manageSubjectsArea').classList.add('hidden'); document.getElementById('manageFeedbackArea').classList.remove('hidden'); document.getElementById('tabFeedback').classList.add('bg-primary','text-white'); document.getElementById('tabUsers').classList.remove('bg-primary','text-white'); document.getElementById('tabSubjects').classList.remove('bg-primary','text-white'); };
+
+  // populate lists
+  const sl = document.getElementById('studentsList');
+  sl.innerHTML = students.map(s=>`<div class="flex justify-between items-center border p-2 rounded mb-1"><div><strong>${s.name}</strong> — ${s.studentId} <div class="text-sm text-gray-600">${s.branch} • ${s.year} • ${s.classSec||''}</div></div>${isAdmin()?`<button data-id="${s.studentId}" class="remove-student bg-red-500 text-white px-2 py-1 rounded">Remove</button>`:''}</div>`).join('')||'<div class="text-sm text-gray-600">No students</div>';
+
+  const tl = document.getElementById('teachersList');
+  tl.innerHTML = teachers.map(t=>`<div class="flex justify-between items-center border p-2 rounded mb-1"><div><strong>${t.name}</strong> — ${t.teacherId} <div class="text-sm text-gray-600">${t.subject||''} • ${t.designation||''}</div></div>${isAdmin()?`<button data-id="${t.teacherId}" class="remove-teacher bg-red-500 text-white px-2 py-1 rounded">Remove</button>`:''}</div>`).join('')||'<div class="text-sm text-gray-600">No teachers</div>';
+
+  // add handlers
+  if(isAdmin()){
+    document.getElementById('addStudentForm').onsubmit = e=>{
+      e.preventDefault();
+      const name=document.getElementById('newStudentName').value.trim();
+      const id=document.getElementById('newStudentId').value.trim();
+      const cls=document.getElementById('newStudentClass').value.trim();
+      const branch=document.getElementById('newStudentBranch').value.trim();
+      const year=document.getElementById('newStudentYear').value.trim();
+      if(!name||!id) return alert('Name and ID required');
+      students.push({name,studentId:id,classSec:cls,branch,year});
+      credentials.student.push({id,password:'student@123'});
+      save('students',students); save('credentials_student',credentials.student);
+      renderManageUsers();
+    };
+
+    document.getElementById('addTeacherForm').onsubmit = e=>{
+      e.preventDefault();
+      const name=document.getElementById('newTeacherName').value.trim();
+      const id=document.getElementById('newTeacherId').value.trim();
+      const subject=document.getElementById('newTeacherSubject').value.trim();
+      if(!name||!id) return alert('Name and ID required');
+      teachers.push({name,teacherId:id,subject});
+      credentials.teacher.push({id,password:'teacher@123'});
+      save('teachers',teachers); save('credentials_teacher',credentials.teacher);
+      renderManageUsers();
+    };
+
+    document.querySelectorAll('.remove-student').forEach(b=>b.onclick=e=>{
+      const id=e.currentTarget.dataset.id; if(!confirm('Remove student '+id+'?')) return;
+      const idx=students.findIndex(s=>s.studentId===id); if(idx>-1) students.splice(idx,1);
+      const credIdx = credentials.student.findIndex(c=>c.id===id); if(credIdx>-1) credentials.student.splice(credIdx,1);
+      save('students',students); save('credentials_student',credentials.student);
+      renderManageUsers();
+    });
+
+    document.querySelectorAll('.remove-teacher').forEach(b=>b.onclick=e=>{
+      const id=e.currentTarget.dataset.id; if(!confirm('Remove teacher '+id+'?')) return;
+      const idx=teachers.findIndex(t=>t.teacherId===id); if(idx>-1) teachers.splice(idx,1);
+      const credIdx = credentials.teacher.findIndex(c=>c.id===id); if(credIdx>-1) credentials.teacher.splice(credIdx,1);
+      save('teachers',teachers); save('credentials_teacher',credentials.teacher);
+      renderManageUsers();
+    });
+  }
+}
+
+// Render Manage Subjects
+function renderManageSubjects(){
+  const area = document.getElementById('manageSubjectsArea');
+  // load persisted subjects/classes arrays if any
+  const subjects = load('subjects', ['Maths','Python','Dlco','Java','Adsaa']);
+  const classes = load('classes', ['CSE-F','EEE-B','IT-A','AIML-C','ME-A']);
+  area.innerHTML = `
+    <h3 class="text-lg font-semibold mb-2">Subjects</h3>
+    <div id="subjectsList" class="mb-4"></div>
+    ${isAdmin()?`<div class="mb-4"><input id="newSubject" placeholder="Subject name" class="border rounded px-2 py-1"/><button id="addSubjectBtn" class="bg-green-500 text-white px-3 py-1 rounded ml-2">Add</button></div>`:''}
+    <h3 class="text-lg font-semibold mb-2">Classes</h3>
+    <div id="classesList" class="mb-4"></div>
+    ${isAdmin()?`<div class="mb-4"><input id="newClass" placeholder="Class name" class="border rounded px-2 py-1"/><button id="addClassBtn" class="bg-green-500 text-white px-3 py-1 rounded ml-2">Add</button></div>`:''}
+  `;
+
+  function refresh(){
+    const sList = document.getElementById('subjectsList');
+    sList.innerHTML = subjects.map(s=>`<div class="flex justify-between items-center border p-2 rounded mb-1"><div>${s}</div>${isAdmin()?`<button data-sub="${s}" class="remove-sub bg-red-500 text-white px-2 py-1 rounded">Remove</button>`:''}</div>`).join('')||'<div class="text-sm text-gray-600">No subjects</div>';
+    const cList = document.getElementById('classesList');
+    cList.innerHTML = classes.map(c=>`<div class="flex justify-between items-center border p-2 rounded mb-1"><div>${c}</div>${isAdmin()?`<button data-cls="${c}" class="remove-cls bg-red-500 text-white px-2 py-1 rounded">Remove</button>`:''}</div>`).join('')||'<div class="text-sm text-gray-600">No classes</div>';
+    // wire removes
+    document.querySelectorAll('.remove-sub').forEach(b=>b.onclick=e=>{ const s=e.currentTarget.dataset.sub; if(!confirm('Remove subject '+s+'?'))return; const i=subjects.indexOf(s); if(i>-1) subjects.splice(i,1); save('subjects',subjects); refresh(); });
+    document.querySelectorAll('.remove-cls').forEach(b=>b.onclick=e=>{ const c=e.currentTarget.dataset.cls; if(!confirm('Remove class '+c+'?'))return; const i=classes.indexOf(c); if(i>-1) classes.splice(i,1); save('classes',classes); refresh(); });
+  }
+  refresh();
+
+  if(isAdmin()){
+    document.getElementById('addSubjectBtn').onclick = ()=>{ const v=document.getElementById('newSubject').value.trim(); if(!v) return; subjects.push(v); save('subjects',subjects); renderManageSubjects(); };
+    document.getElementById('addClassBtn').onclick = ()=>{ const v=document.getElementById('newClass').value.trim(); if(!v) return; classes.push(v); save('classes',classes); renderManageSubjects(); };
+  }
+}
+
+// Ensure System Settings opens the manage users view by default when admin clicks
+function showSystemSettings(){
+  if(!isAdmin()){ alert('Only admins can access System Settings'); return; }
+  systemSettings.classList.remove('hidden');
+  renderManageUsers();
+}
+
+// Evaluation & Feedback
+function renderManageFeedback(){
+  const area = document.getElementById('manageFeedbackArea');
+  // load templates and feedback entries
+  const templates = load('feedback_templates', [
+    {id:'course', title:'Course Feedback', questions:['Clarity of content','Pace','Relevance']}
+  ]);
+  const entries = load('feedback_entries', []);
+
+  area.innerHTML = `
+    <h3 class="text-lg font-semibold mb-2">Feedback Templates</h3>
+    <div id="templatesList" class="mb-4"></div>
+    ${isAdmin()?`<div class="mb-4"><input id="templateTitle" placeholder="Template title" class="border rounded px-2 py-1"/><button id="addTemplateBtn" class="bg-green-500 text-white px-3 py-1 rounded ml-2">Add Template</button></div>`:''}
+    <h3 class="text-lg font-semibold mb-2">Submitted Feedback</h3>
+    <div id="entriesList" class="mb-4"></div>
+    ${!isAdmin()?`<div id="submitArea" class="mt-4"></div>`:''}
+  `;
+
+  function refresh(){
+    const tList = document.getElementById('templatesList');
+    tList.innerHTML = templates.map(t=>`<div class="border p-2 rounded mb-1"><strong>${t.title}</strong><div class="text-sm text-gray-600">${t.questions.join(' • ')}</div>${isAdmin()?` <div class='mt-2'><button data-id='${t.id}' class='edit-tpl bg-blue-500 text-white px-2 py-1 rounded mr-2'>Edit</button><button data-id='${t.id}' class='del-tpl bg-red-500 text-white px-2 py-1 rounded'>Delete</button></div>`:''}</div>`).join('')||'<div class="text-sm text-gray-600">No templates</div>';
+
+    const eList = document.getElementById('entriesList');
+    eList.innerHTML = entries.slice().reverse().map(en=>`<div class="border p-2 rounded mb-1"><div class="text-sm text-gray-700"><strong>${en.templateTitle}</strong> — ${en.by}</div><div class="mt-1 text-sm text-gray-600">${en.answers.map((a,i)=>`<div><strong>Q${i+1}:</strong> ${a}</div>`).join('')}</div>${isAdmin()?`<div class='mt-2'><button data-id='${en.id}' class='del-entry bg-red-500 text-white px-2 py-1 rounded'>Delete</button></div>`:''}</div>`).join('')||'<div class="text-sm text-gray-600">No feedback submitted</div>';
+
+    // wire deletes
+    document.querySelectorAll('.del-tpl').forEach(b=>b.onclick=e=>{ const id=e.currentTarget.dataset.id; if(!confirm('Delete template?'))return; const i=templates.findIndex(t=>t.id===id); if(i>-1) templates.splice(i,1); save('feedback_templates',templates); refresh(); });
+    document.querySelectorAll('.del-entry').forEach(b=>b.onclick=e=>{ const id=e.currentTarget.dataset.id; if(!confirm('Delete entry?'))return; const i=entries.findIndex(en=>en.id===id); if(i>-1) entries.splice(i,1); save('feedback_entries',entries); refresh(); });
+  }
+
+  refresh();
+
+  if(isAdmin()){
+    document.getElementById('addTemplateBtn').onclick = ()=>{
+      const title = document.getElementById('templateTitle').value.trim();
+      if(!title) return alert('Title required');
+      const id = 'tpl_'+Date.now();
+      templates.push({id,title,questions:['Please enter question 1']});
+      save('feedback_templates',templates); renderManageFeedback();
+    };
+  } else {
+    // non-admin: show a simple submit form to pick a template and answer
+    const submitArea = document.getElementById('submitArea');
+    if(templates.length===0) submitArea.innerHTML = '<div class="text-sm text-gray-600">No templates available</div>';
+    else{
+      submitArea.innerHTML = `<label class="block mb-2">Choose Template</label><select id='chooseTpl' class='border rounded px-2 py-1 mb-2'>${templates.map(t=>`<option value='${t.id}'>${t.title}</option>`).join('')}</select><div id='tplQuestions'></div><button id='submitFeedback' class='bg-primary text-white px-3 py-1 rounded mt-2'>Submit Feedback</button>`;
+      const choose = document.getElementById('chooseTpl');
+      function renderQuestions(){
+        const tpl = templates.find(t=>t.id===choose.value);
+        const qArea = document.getElementById('tplQuestions');
+        qArea.innerHTML = tpl.questions.map((q,i)=>`<div class='mb-2'><label class='block text-sm text-gray-700'>${q}</label><input class='border rounded px-2 py-1 w-full' data-qi='${i}'/></div>`).join('');
+      }
+      choose.onchange = renderQuestions; renderQuestions();
+      document.getElementById('submitFeedback').onclick = ()=>{
+        const tpl = templates.find(t=>t.id===choose.value);
+        const inputs = Array.from(document.querySelectorAll('#tplQuestions input'));
+        const answers = inputs.map(i=>i.value.trim());
+        const fid = 'fb_'+Date.now();
+        entries.push({id:fid, templateId:tpl.id, templateTitle:tpl.title, by: currentUserId || 'Anonymous', answers, date: new Date().toISOString()});
+        save('feedback_entries',entries);
+        alert('Feedback submitted');
+        renderManageFeedback();
+      };
+    }
+  }
+}
+
+// Replace adminNav handler to call showSystemSettings
+// We overwrite adminNav here to ensure System Settings uses the new renderer
+const _oldAdminNav = window.adminNav;
+window.adminNav = function(sel){
+  tableSection.classList.add('hidden'); profileSection.classList.add('hidden'); systemSettings.classList.add('hidden');
+  if(sel==='View Reports') showAllSubmissions('Admin View');
+  if(sel==='Profile') showAdminProfile(currentUserId);
+  if(sel==='System Settings') showSystemSettings();
+}
+
+</script>
+
+</body>
+</html>
